@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHESS5 - 網頁版五子棋</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #status {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+        canvas {
+            background-color: #E6B800; /* 經典木質棋盤色 */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CHESS5 - 網頁版五子棋</h1>
+    
+    <div class="controls">
+        <button onclick="resetGame('PVP')">雙人對戰</button>
+        <button onclick="resetGame('PVE')">人機對戰</button>
+        <div id="status">目前模式：雙人對戰 | 輪到：黑子</div>
+    </div>
+
+    <canvas id="gameCanvas" width="600" height="600"></canvas>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusLabel = document.getElementById('status');
+
+    const BOARD_SIZE = 15;
+    const CELL_SIZE = 40; // 600 / 15
+    let board = [];
+    let currentPlayer = 1; // 1: 黑, 2: 白
+    let mode = 'PVP';
+    let gameOver = false;
+
+    // 初始化與重置遊戲
+    function resetGame(newMode) {
+        mode = newMode;
+        currentPlayer = 1;
+        gameOver = false;
+        // 建立 15x15 的二維陣列並填滿 0
+        board = Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(0));
+        drawBoard();
+        updateStatus();
+    }
+
+    // 更新狀態文字
+    function updateStatus() {
+        const modeText = mode === 'PVP' ? '雙人對戰' : '人機對戰';
+        const playerText = currentPlayer === 1 ? '黑子' : '白子';
+        statusLabel.innerText = `目前模式：${modeText} | 輪到：${playerText}`;
+    }
+
+    // 繪製棋盤格線
+    function drawBoard() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i < BOARD_SIZE; i++) {
+            // 垂直線
+            ctx.beginPath();
+            ctx.moveTo((i + 0.5) * CELL_SIZE, CELL_SIZE / 2);
+            ctx.lineTo((i + 0.5) * CELL_SIZE, canvas.height - CELL_SIZE / 2);
+            ctx.stroke();
+            // 水平線
+            ctx.beginPath();
+            ctx.moveTo(CELL_SIZE / 2, (i + 0.5) * CELL_SIZE);
+            ctx.lineTo(canvas.width - CELL_SIZE / 2, (i + 0.5) * CELL_SIZE);
+            ctx.stroke();
+        }
+    }
+
+    // 處理滑鼠點擊
+    canvas.addEventListener('click', (event) => {
+        if (gameOver) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        const col = Math.floor(x / CELL_SIZE);
+        const row = Math.floor(y / CELL_SIZE);
+
+        if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE && board[row][col] === 0) {
+            placePiece(row, col);
+
+            // 如果是人機模式，且遊戲未結束，換電腦下
+            if (mode === 'PVE' && !gameOver && currentPlayer === 2) {
+                setTimeout(aiMove, 100); // 延遲 0.1 秒，讓畫面有時間更新
+            }
+        }
+    });
+
+    // 下棋與繪製棋子
+    function placePiece(row, col) {
+        board[row][col] = currentPlayer;
+        
+        const centerX = (col + 0.5) * CELL_SIZE;
+        const centerY = (row + 0.5) * CELL_SIZE;
+        const radius = CELL_SIZE * 0.4;
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = currentPlayer === 1 ? 'black' : 'white';
+        ctx.fill();
+        ctx.closePath();
+
+        if (checkWin(row, col)) {
+            gameOver = true;
+            const winner = currentPlayer === 1 ? '黑子' : '白子';
+            setTimeout(() => alert(`* MATCH ! *\n\n恭喜！${winner} 獲勝！`), 50);
+            return;
+        }
+
+        currentPlayer = 3 - currentPlayer; // 1 變 2，2 變 1
+        updateStatus();
+    }
+
+    // 勝負判定邏輯
+    function checkWin(row, col) {
+        const player = board[row][col];
+        const directions = [[1, 0], [0, 1], [1, 1], [1, -1]];
+
+        for (let [dr, dc] of directions) {
+            let count = 1;
+            
+            // 正向檢查
+            let r = row + dr, c = col + dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                count++;
+                r += dr;
+                c += dc;
+            }
+            
+            // 反向檢查
+            r = row - dr, c = col - dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
+                count++;
+                r -= dr;
+                c -= dc;
+            }
+
+            if (count >= 5) return true;
+        }
+        return false;
+    }
+
+    // ====== AI 核心邏輯 (與 Python 權重計分法相同) ======
+    function aiMove() {
+        let bestScore = -1;
+        let bestMoves = [];
+
+        for (let r = 0; r < BOARD_SIZE; r++) {
+            for (let c = 0; c < BOARD_SIZE; c++) {
+                if (board[r][c] === 0) {
+                    let attackScore = evaluatePosition(r, c, 2); // 電腦(白)的攻擊力
+                    let defenseScore = evaluatePosition(r, c, 1); // 玩家(黑)的威脅力
+                    let score = 0;
+
+                    if (attackScore >= 100000) score = 200000;
+                    else if (defenseScore >= 100000) score = 150000;
+                    else if (defenseScore >= 10000) score = 120000;
+                    else if (attackScore >= 10000) score = 110000;
+                    else score = attackScore + defenseScore;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMoves = [[r, c]];
+                    } else if (score === bestScore) {
+                        bestMoves.push([r, c]);
+                    }
+                }
+            }
+        }
+
+        if (bestMoves.length > 0) {
+            let move;
+            if (bestScore === 0 && board[Math.floor(BOARD_SIZE/2)][Math.floor(BOARD_SIZE/2)] === 0) {
+                move = [Math.floor(BOARD_SIZE/2), Math.floor(BOARD_SIZE/2)];
+            } else {
+                move = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+            }
+            placePiece(move[0], move[1]);
+        }
+    }
+
+    function evaluatePosition(row, col, player) {
+        let score = 0;
+        const directions = [[1, 0], [0, 1], [1, 1], [1, -1]];
+
+        for (let [dr, dc] of directions) {
+            let count = 1;
+            let openEnds = 0;
+
+            let r = row + dr, c = col + dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE) {
+                if (board[r][c] === player) count++;
+                else if (board[r][c] === 0) { openEnds++; break; }
+                else break;
+                r += dr; c += dc;
+            }
+
+            r = row - dr, c = col - dc;
+            while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE) {
+                if (board[r][c] === player) count++;
+                else if (board[r][c] === 0) { openEnds++; break; }
+                else break;
+                r -= dr; c -= dc;
+            }
+
+            if (count >= 5) score += 100000;
+            else if (count === 4) {
+                if (openEnds === 2) score += 10000;
+                else if (openEnds === 1) score += 1000;
+            }
+            else if (count === 3) {
+                if (openEnds === 2) score += 1000;
+                else if (openEnds === 1) score += 100;
+            }
+            else if (count === 2) {
+                if (openEnds === 2) score += 100;
+                else if (openEnds === 1) score += 10;
+            }
+            else score += 1;
+        }
+        return score;
+    }
+
+    // 啟動遊戲
+    resetGame('PVP');
+</script>
+
+</body>
+</html>
