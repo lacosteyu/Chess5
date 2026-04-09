@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHESS5 - ºô­¶ª©¤­¤l´Ñ</title>
+    <title>CHESS5 - ç¶²é ç‰ˆäº”å­æ£‹</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -43,7 +43,7 @@
             color: #555;
         }
         canvas {
-            background-color: #E6B800; /* ¸g¨å¤ì½è´Ñ½L¦â */
+            background-color: #E6B800; /* ç¶“å…¸æœ¨è³ªæ£‹ç›¤è‰² */
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             border-radius: 5px;
             cursor: pointer;
@@ -52,12 +52,12 @@
 </head>
 <body>
 
-    <h1>CHESS5 - ºô­¶ª©¤­¤l´Ñ</h1>
+    <h1>CHESS5 - ç¶²é ç‰ˆäº”å­æ£‹</h1>
     
     <div class="controls">
-        <button onclick="resetGame('PVP')">Âù¤H¹ï¾Ô</button>
-        <button onclick="resetGame('PVE')">¤H¾÷¹ï¾Ô</button>
-        <div id="status">¥Ø«e¼Ò¦¡¡GÂù¤H¹ï¾Ô | ½ü¨ì¡G¶Â¤l</div>
+        <button onclick="resetGame('PVP')">é›™äººå°æˆ°</button>
+        <button onclick="resetGame('PVE')">äººæ©Ÿå°æˆ°</button>
+        <div id="status">ç›®å‰æ¨¡å¼ï¼šé›™äººå°æˆ° | è¼ªåˆ°ï¼šé»‘å­</div>
     </div>
 
     <canvas id="gameCanvas" width="600" height="600"></canvas>
@@ -70,41 +70,41 @@
     const BOARD_SIZE = 15;
     const CELL_SIZE = 40; // 600 / 15
     let board = [];
-    let currentPlayer = 1; // 1: ¶Â, 2: ¥Õ
+    let currentPlayer = 1; // 1: é»‘, 2: ç™½
     let mode = 'PVP';
     let gameOver = false;
 
-    // ªì©l¤Æ»P­«¸m¹CÀ¸
+    // åˆå§‹åŒ–èˆ‡é‡ç½®éŠæˆ²
     function resetGame(newMode) {
         mode = newMode;
         currentPlayer = 1;
         gameOver = false;
-        // «Ø¥ß 15x15 ªº¤Gºû°}¦C¨Ã¶ñº¡ 0
+        // å»ºç«‹ 15x15 çš„äºŒç¶­é™£åˆ—ä¸¦å¡«æ»¿ 0
         board = Array(BOARD_SIZE).fill().map(() => Array(BOARD_SIZE).fill(0));
         drawBoard();
         updateStatus();
     }
 
-    // §ó·sª¬ºA¤å¦r
+    // æ›´æ–°ç‹€æ…‹æ–‡å­—
     function updateStatus() {
-        const modeText = mode === 'PVP' ? 'Âù¤H¹ï¾Ô' : '¤H¾÷¹ï¾Ô';
-        const playerText = currentPlayer === 1 ? '¶Â¤l' : '¥Õ¤l';
-        statusLabel.innerText = `¥Ø«e¼Ò¦¡¡G${modeText} | ½ü¨ì¡G${playerText}`;
+        const modeText = mode === 'PVP' ? 'é›™äººå°æˆ°' : 'äººæ©Ÿå°æˆ°';
+        const playerText = currentPlayer === 1 ? 'é»‘å­' : 'ç™½å­';
+        statusLabel.innerText = `ç›®å‰æ¨¡å¼ï¼š${modeText} | è¼ªåˆ°ï¼š${playerText}`;
     }
 
-    // Ã¸»s´Ñ½L®æ½u
+    // ç¹ªè£½æ£‹ç›¤æ ¼ç·š
     function drawBoard() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.strokeStyle = '#000';
         ctx.lineWidth = 1;
 
         for (let i = 0; i < BOARD_SIZE; i++) {
-            // ««ª½½u
+            // å‚ç›´ç·š
             ctx.beginPath();
             ctx.moveTo((i + 0.5) * CELL_SIZE, CELL_SIZE / 2);
             ctx.lineTo((i + 0.5) * CELL_SIZE, canvas.height - CELL_SIZE / 2);
             ctx.stroke();
-            // ¤ô¥­½u
+            // æ°´å¹³ç·š
             ctx.beginPath();
             ctx.moveTo(CELL_SIZE / 2, (i + 0.5) * CELL_SIZE);
             ctx.lineTo(canvas.width - CELL_SIZE / 2, (i + 0.5) * CELL_SIZE);
@@ -112,7 +112,7 @@
         }
     }
 
-    // ³B²z·Æ¹«ÂIÀ»
+    // è™•ç†æ»‘é¼ é»æ“Š
     canvas.addEventListener('click', (event) => {
         if (gameOver) return;
 
@@ -126,14 +126,14 @@
         if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE && board[row][col] === 0) {
             placePiece(row, col);
 
-            // ¦pªG¬O¤H¾÷¼Ò¦¡¡A¥B¹CÀ¸¥¼µ²§ô¡A´«¹q¸£¤U
+            // å¦‚æœæ˜¯äººæ©Ÿæ¨¡å¼ï¼Œä¸”éŠæˆ²æœªçµæŸï¼Œæ›é›»è…¦ä¸‹
             if (mode === 'PVE' && !gameOver && currentPlayer === 2) {
-                setTimeout(aiMove, 100); // ©µ¿ğ 0.1 ¬í¡AÅıµe­±¦³®É¶¡§ó·s
+                setTimeout(aiMove, 100); // å»¶é² 0.1 ç§’ï¼Œè®“ç•«é¢æœ‰æ™‚é–“æ›´æ–°
             }
         }
     });
 
-    // ¤U´Ñ»PÃ¸»s´Ñ¤l
+    // ä¸‹æ£‹èˆ‡ç¹ªè£½æ£‹å­
     function placePiece(row, col) {
         board[row][col] = currentPlayer;
         
@@ -149,16 +149,16 @@
 
         if (checkWin(row, col)) {
             gameOver = true;
-            const winner = currentPlayer === 1 ? '¶Â¤l' : '¥Õ¤l';
-            setTimeout(() => alert(`* MATCH ! *\n\n®¥³ß¡I${winner} Àò³Ó¡I`), 50);
+            const winner = currentPlayer === 1 ? 'é»‘å­' : 'ç™½å­';
+            setTimeout(() => alert(`* MATCH ! *\n\næ­å–œï¼${winner} ç²å‹ï¼`), 50);
             return;
         }
 
-        currentPlayer = 3 - currentPlayer; // 1 ÅÜ 2¡A2 ÅÜ 1
+        currentPlayer = 3 - currentPlayer; // 1 è®Š 2ï¼Œ2 è®Š 1
         updateStatus();
     }
 
-    // ³Ó­t§P©wÅŞ¿è
+    // å‹è² åˆ¤å®šé‚è¼¯
     function checkWin(row, col) {
         const player = board[row][col];
         const directions = [[1, 0], [0, 1], [1, 1], [1, -1]];
@@ -166,7 +166,7 @@
         for (let [dr, dc] of directions) {
             let count = 1;
             
-            // ¥¿¦VÀË¬d
+            // æ­£å‘æª¢æŸ¥
             let r = row + dr, c = col + dc;
             while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
                 count++;
@@ -174,7 +174,7 @@
                 c += dc;
             }
             
-            // ¤Ï¦VÀË¬d
+            // åå‘æª¢æŸ¥
             r = row - dr, c = col - dc;
             while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE && board[r][c] === player) {
                 count++;
@@ -187,7 +187,7 @@
         return false;
     }
 
-    // ====== AI ®Ö¤ßÅŞ¿è (»P Python Åv­«­p¤Àªk¬Û¦P) ======
+    // ====== AI æ ¸å¿ƒé‚è¼¯ (èˆ‡ Python æ¬Šé‡è¨ˆåˆ†æ³•ç›¸åŒ) ======
     function aiMove() {
         let bestScore = -1;
         let bestMoves = [];
@@ -195,8 +195,8 @@
         for (let r = 0; r < BOARD_SIZE; r++) {
             for (let c = 0; c < BOARD_SIZE; c++) {
                 if (board[r][c] === 0) {
-                    let attackScore = evaluatePosition(r, c, 2); // ¹q¸£(¥Õ)ªº§ğÀ»¤O
-                    let defenseScore = evaluatePosition(r, c, 1); // ª±®a(¶Â)ªº«Â¯Ù¤O
+                    let attackScore = evaluatePosition(r, c, 2); // é›»è…¦(ç™½)çš„æ”»æ“ŠåŠ›
+                    let defenseScore = evaluatePosition(r, c, 1); // ç©å®¶(é»‘)çš„å¨è„…åŠ›
                     let score = 0;
 
                     if (attackScore >= 100000) score = 200000;
@@ -268,7 +268,7 @@
         return score;
     }
 
-    // ±Ò°Ê¹CÀ¸
+    // å•Ÿå‹•éŠæˆ²
     resetGame('PVP');
 </script>
 
